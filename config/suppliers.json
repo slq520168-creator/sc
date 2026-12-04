@@ -1,0 +1,55 @@
+{
+  "verifiedOn": "2026-12-04",
+  "mode": "affiliate",
+  "providers": [
+    {
+      "id": "aliexpress",
+      "priority": 1,
+      "portal": "https://portals.aliexpress.com/",
+      "status": "pending_authorization",
+      "evidence": "https://cdn.contract.alibaba.com/terms/b_platform_service_agreement/20250305142526766/20250305142526766.html",
+      "productData": "authorized affiliate content"
+    },
+    {
+      "id": "involve-asia",
+      "priority": 2,
+      "portal": "https://involve.asia/",
+      "status": "pending_authorization",
+      "evidence": "https://helpcentre.involve.asia/portal/en/kb/articles/what-is-a-data-feed",
+      "productData": "approved data feeds",
+      "markets": [
+        "advertiser-specific"
+      ]
+    },
+    {
+      "id": "temu",
+      "priority": 3,
+      "portal": "https://www.temu.com/affiliate_recruit.html",
+      "status": "pending_authorization",
+      "productData": "API unverified"
+    },
+    {
+      "id": "ebay",
+      "priority": 4,
+      "portal": "https://partnernetwork.ebay.com/",
+      "status": "pending_authorization",
+      "productData": "Browse API",
+      "evidence": "https://developer.ebay.com/api-docs/buy/api-browse.html"
+    },
+    {
+      "id": "amazon",
+      "priority": 5,
+      "portal": "https://affiliate-program.amazon.com/",
+      "status": "pending_authorization",
+      "productData": "Creators API",
+      "evidence": "https://affiliate-program.amazon.com/creatorsapi/docs/"
+    }
+  ],
+  "requirements": [
+    "Verify publisher country and payout eligibility",
+    "Verify website approval and permitted markets",
+    "Use authorized product data and account-specific tracking links only",
+    "Keep credentials server-side",
+    "Do not publish inactive providers or fabricate commissions"
+  ]
+}
