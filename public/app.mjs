@@ -29,17 +29,19 @@ function productCard(product){
   card.className='product';
   const img=productImage(product);
   if(img)card.append(img);
-  card.append(el('h3',product.name),el('p',product.source));if(!product.variants?.length)card.append(el('p',productPrice(product)));card.append(productDetails(product));
+  card.append(el('h3',product.name),el('p',product.brand.trim()||product.category));
+  if(!product.variants?.length){const p=el('p',productPrice(product));p.className='product-price';card.append(p)}
+  card.append(productDetails(product));
   if(product.variants?.length){
     const select=el('select'),region=el('select'),price=el('p'),stock=el('p');
-    select.setAttribute('aria-label','规格');region.setAttribute('aria-label','配送地区');
+    select.setAttribute('aria-label','规格');region.setAttribute('aria-label','配送地区');price.className='product-price';
     for(const v of product.variants){const opt=el('option',v.option);opt.value=v.id;select.append(opt)}
     function choices(){const v=product.variants.find(x=>x.id===select.value);region.replaceChildren(...v.offers.map(o=>{let n=el('option',o.destination);n.value=o.destination;return n}));update()}
     function update(){const o=product.variants.find(x=>x.id===select.value)?.offers.find(o=>o.destination===region.value);const fresh=o&&Date.now()-Date.parse(o.checkedAt)<=6*3600000&&Date.now()-Date.parse(product.checkedAt)<=6*3600000;price.textContent=fresh?new Intl.NumberFormat('zh-CN',{style:'currency',currency:o.currency}).format(o.priceCents/100)+'（含已核实运费）':'价格待确认';stock.textContent=fresh?'供应商库存 '+o.stock+' 件':'库存待确认';if(button)button.disabled=!fresh;}
     let button=null;card.append(select,region,price,stock);
     if(ordersOpen){button=el('button','提交订单申请');card.append(button);button.addEventListener('click',()=>{
       const form=el('form'), email=el('input'),qty=el('input'), consent=el('input'),notice=el('p','仅提交订单申请，不扣款；邮箱用于联系确认，确认前不向供应商发送个人资料。'), label=el('label','我同意使用邮箱联系确认订单。'), submit=el('button','确认提交'),result=el('p');
-      email.type='email';email.placeholder='联系邮箱';email.required=true;qty.type='number';qty.min='1';qty.max='10';qty.value='1';qty.required=true;consent.type='checkbox';consent.required=true;label.prepend(consent);submit.type='submit';result.setAttribute('role','status');
+      email.type='email';email.placeholder='联系邮箱';email.setAttribute('aria-label','联系邮箱');email.required=true;qty.type='number';qty.setAttribute('aria-label','数量');qty.min='1';qty.max='10';qty.value='1';qty.required=true;consent.type='checkbox';consent.required=true;label.prepend(consent);submit.type='submit';result.setAttribute('role','status');
       const requestId=crypto.randomUUID();form.append(notice,email,qty,label,submit,result);card.append(form);button.disabled=true;
       form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{let r=await fetch('./api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:product.id,variantId:select.value,destination:region.value,quantity:Number(qty.value),email:email.value,consent:consent.checked,requestId})});let j=await r.json();if(!r.ok)throw new Error(j.error||'提交失败');result.textContent='订单申请编号：'+j.id+'，待确认，尚未付款。';email.disabled=qty.disabled=consent.disabled=true;}catch(err){result.textContent=err.message;submit.disabled=false}})
     },{once:true})}
@@ -53,11 +55,41 @@ function productCard(product){
 }
 function render(){
   if(!ready)return;
-  const list=filterProducts(products,$('search').value,category);
-  $('count').textContent=list.length+' 件';
-  $('status').textContent=!products.length?'商品来源尚未接入，暂无可展示商品。':!list.length?'没有符合条件的商品。':'';
+  const query=$('search').value.trim();
+  const list=filterProducts(products,query,category);
+  $('shop-title').textContent=category|| (query?'搜索结果':'全部商品');
+  $('count').textContent=products.length?list.length+' 件':'';
+  $('status').textContent=!products.length?'暂无可购买商品，敬请期待。':!list.length?'没有找到相关商品，试试其他分类或关键词。':'';
+  $('catalog-state').hidden=list.length>0;
   $('products').replaceChildren(...list.map(productCard));
 }
-function categories(){const values=['',...allowed];$('categories').replaceChildren(...values.map(v=>{const b=el('button',v||'全部');b.setAttribute('aria-pressed',String(category===v));b.addEventListener('click',()=>{category=v;categories();render()});return b}))}
-async function load(){ready=false;$('retry').hidden=true;$('count').textContent='';$('products').replaceChildren();$('categories').replaceChildren();$('status').textContent='正在读取商品目录…';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./catalog.json',{cache:'no-cache',signal:controller.signal});if(!response.ok)throw new Error('Catalog unavailable');products=normalizeCatalog(await response.json()).filter(p=>allowed.includes(p.category));category='';if(products.some(p=>p.variants?.length)){try{const cfg=await fetch('./api/orders/status',{cache:'no-store',signal:controller.signal});ordersOpen=cfg.ok&&(await cfg.json()).open===true}catch{ordersOpen=false}}ready=true;categories();render()}catch(e){console.error('Catalog load failed',e);$('status').textContent='商品目录暂不可用，请重试。';$('retry').hidden=false}finally{clearTimeout(timeout)}}
-$('search').addEventListener('input',render);$('retry').addEventListener('click',load);load();
+function setCategory(value){
+  if(value!==''&&!allowed.includes(value))return;
+  category=value;
+  for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===category));
+  render();
+  $('shop').scrollIntoView({block:'start'});
+}
+async function load(){
+  ready=false;ordersOpen=false;$('retry').hidden=true;$('count').textContent='';
+  $('products').replaceChildren();$('catalog-state').hidden=false;
+  $('status').textContent='正在加载商品…';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch('./catalog.json',{cache:'no-cache',signal:controller.signal});
+    if(!response.ok)throw new Error('Catalog unavailable');
+    products=normalizeCatalog(await response.json()).filter(p=>allowed.includes(p.category));
+    if(products.some(p=>p.variants?.length)){
+      try{const cfg=await fetch('./api/orders/status',{cache:'no-store',signal:controller.signal});ordersOpen=cfg.ok&&(await cfg.json()).open===true}catch{ordersOpen=false}
+    }
+    ready=true;render();
+  }catch(e){
+    console.error('Catalog load failed',e);
+    $('status').textContent='商品暂时无法加载，请重试。';$('retry').hidden=false;
+  }finally{clearTimeout(timeout)}
+}
+for(const b of $('categories').querySelectorAll('[data-filter]'))b.addEventListener('click',()=>setCategory(b.dataset.filter));
+for(const b of document.querySelectorAll('[data-category]'))b.addEventListener('click',()=>setCategory(b.dataset.category));
+$('search').addEventListener('input',render);
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('shop').scrollIntoView({block:'start'})});
+$('retry').addEventListener('click',load);load();

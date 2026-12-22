@@ -1,1 +1,93 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="全球优选内衣专营"><title>全球优选</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head><body><header><a href="./" class="brand"><span>全球优选</span></a><small>内衣 · 内裤 · 情趣内衣</small></header><main><section class="hero"><h1>私密衣橱 · 全球优选</h1><p>精选贴身服饰，查看商品款式与规格。</p><label for="search">搜索商品</label><input id="search" type="search" placeholder="搜索内衣款式、品牌"></section><nav id="categories" aria-label="商品分类"></nav><section><div class="section"><h2>商品推荐</h2><span id="count"></span></div><p id="status" role="status">正在读取商品目录…</p><div id="products" class="products"></div><button id="retry" hidden>重新加载</button></section></main><footer>商品以实际供应信息为准。商城尚未开放站内付款。</footer></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="全球优选，专注内衣、内裤与情趣内衣。">
+<meta name="theme-color" content="#f8f4ef">
+<title>全球优选 · 贴身衣橱</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#shop">跳至商品</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="./" class="brand" aria-label="全球优选首页">
+      <span class="brand-mark" aria-hidden="true">优</span>
+      <span class="brand-name">全球优选<small>GLOBAL SELECTION</small></span>
+    </a>
+    <div class="search-box">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <label class="sr-only" for="search">搜索商品</label>
+      <input id="search" type="search" placeholder="搜索款式、品牌" autocomplete="off">
+    </div>
+  </div>
+  <nav id="categories" class="category-nav" aria-label="商品分类">
+    <button type="button" data-filter="" aria-pressed="true">全部</button>
+    <button type="button" data-filter="内衣" aria-pressed="false">内衣</button>
+    <button type="button" data-filter="内裤" aria-pressed="false">内裤</button>
+    <button type="button" data-filter="情趣内衣" aria-pressed="false">情趣内衣</button>
+  </nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">THE INTIMATE EDIT</p>
+      <h1 id="hero-title">贴身之选<br>悦己每一天</h1>
+      <p>关于舒适，也关于你自己的风格。</p>
+      <a href="#shop" class="primary">探索衣橱 <span aria-hidden="true">→</span></a>
+    </div>
+    <svg class="hero-art" viewBox="0 0 600 360" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="clothA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9cbc1"/><stop offset=".47" stop-color="#c6857a"/><stop offset="1" stop-color="#e4b3a4"/></linearGradient>
+        <linearGradient id="clothB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dfbab0"/><stop offset=".5" stop-color="#f8e6dd"/><stop offset="1" stop-color="#bd8d81"/></linearGradient>
+        <linearGradient id="clothC" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#93675e"/><stop offset=".52" stop-color="#c6a094"/><stop offset="1" stop-color="#a77970"/></linearGradient>
+      </defs>
+      <path fill="#f7e8df" d="M165 0H600V360H40C131 272 101 114 165 0Z"/>
+      <path fill="url(#clothA)" d="M304-35c-42 100 83 135 16 224C248 285 204 316 110 395h490V-35Z"/>
+      <path fill="url(#clothB)" d="M455-20c-87 107 101 158 10 262-39 44-94 76-175 138h310V-20Z"/>
+      <path fill="url(#clothC)" opacity=".68" d="M600 65c-104 13-151 104-104 172 20 29 31 71 6 123h98Z"/>
+      <g fill="none" stroke="#fff8f3" stroke-width="1.5" opacity=".56">
+        <path d="M288-20c-35 112 85 137 0 236C225 290 201 326 138 380"/>
+        <path d="M305-20c-29 97 101 140 15 235-61 68-85 104-167 165"/>
+        <path d="M420-20c-91 99 98 154 13 251-55 62-101 91-139 149"/>
+        <path d="M439-20c-74 100 105 161 14 254-48 49-101 89-131 146"/>
+      </g>
+      <circle cx="496" cy="76" r="50" fill="none" stroke="#fff6ef" opacity=".65"/>
+      <circle cx="496" cy="76" r="59" fill="none" stroke="#fff6ef" opacity=".45"/>
+    </svg>
+  </section>
+  <section class="collections" aria-labelledby="collections-title">
+    <div class="section-heading"><div><p class="eyebrow">COLLECTIONS</p><h2 id="collections-title">按分类选购</h2></div></div>
+    <div class="collection-grid">
+      <button type="button" class="collection-card collection-bra" data-category="内衣">
+        <span class="collection-art"><svg viewBox="0 0 144 100" aria-hidden="true" fill="none"><path d="M32 49 43 15h5l-6 35M112 49 101 15h-5l6 35" stroke="#955b54" stroke-width="4" stroke-linecap="round"/><path d="M11 52 29 44c14-5 32-2 43 16 11-18 29-21 43-16l18 8-6 26c-18-3-25 12-43 4l-12-10-12 10c-18 8-25-7-43-4z" fill="#d8a59c" stroke="#955b54" stroke-width="2"/><path d="M14 66c34 18 49 10 58 3 9 7 24 15 58-3M31 45c6 13 17 25 30 28m52-28c-6 13-17 25-30 28" stroke="#fff6ef" stroke-width="2"/></svg></span>
+        <span class="collection-label"><strong>内衣</strong><small>舒适与支撑</small><span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="collection-card collection-underwear" data-category="内裤">
+        <span class="collection-art"><svg viewBox="0 0 144 100" aria-hidden="true" fill="none"><path d="M17 22h110l-9 31c-20 8-28 23-36 38H62C54 76 46 61 26 53Z" fill="#b7aaa1" stroke="#7e6c62" stroke-width="2"/><path d="M19 31h106M29 54c19 3 28 21 35 36m51-36c-19 3-28 21-35 36" stroke="#fcf8f4" stroke-width="2"/><path d="M21 26h102" stroke="#7e6c62" stroke-width="1" stroke-dasharray="3 3"/></svg></span>
+        <span class="collection-label"><strong>内裤</strong><small>日常贴身</small><span aria-hidden="true">↗</span></span>
+      </button>
+      <button type="button" class="collection-card collection-lingerie" data-category="情趣内衣">
+        <span class="collection-art"><svg viewBox="0 0 144 100" aria-hidden="true" fill="none"><path d="m45 9-8 32 35 25 35-25-8-32" stroke="#7b535f" stroke-width="3" stroke-linecap="round"/><path d="M36 39c5 9 17 16 36 18 19-2 31-9 36-18l-10 34-12 17H58L46 73Z" fill="#af7f8c" stroke="#7b535f" stroke-width="2"/><path d="M51 51c3 9 10 16 21 20 11-4 18-11 21-20M55 69l17 14 17-14" stroke="#f4dce3" stroke-width="2"/><path d="M61 55c0-6 7-6 11 0 4-6 11-6 11 0-1 5-7 8-11 8-4 0-10-3-11-8" fill="#f4dce3"/></svg></span>
+        <span class="collection-label"><strong>情趣内衣</strong><small>别样风格</small><span aria-hidden="true">↗</span></span>
+      </button>
+    </div>
+  </section>
+  <section id="shop" class="shop" aria-labelledby="shop-title">
+    <div class="section-heading"><div><p class="eyebrow">THE SHOP</p><h2 id="shop-title">全部商品</h2></div><span id="count" class="result-count" aria-live="polite"></span></div>
+    <div class="catalog-state" id="catalog-state">
+      <p id="status" role="status">正在加载商品…</p>
+      <button id="retry" class="secondary" type="button" hidden>重新加载</button>
+    </div>
+    <div id="products" class="products"></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner"><div><strong>全球优选</strong><p>内衣 · 内裤 · 情趣内衣</p></div>
+    <nav aria-label="页脚导航"><a href="#collections-title">商品分类</a><a href="#shop">全部商品</a></nav></div>
+  <p class="footer-note">商品规格、库存及配送信息以商品详情为准。当前站内付款未开放。</p>
+</footer>
+</body>
+</html>
