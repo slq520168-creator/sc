@@ -1,5 +1,5 @@
 import {normalizeCatalog,filterProducts} from './catalog.mjs';
-const $=id=>document.getElementById(id);let products=[],category='',ready=false;
+const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false;
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function productImage(product){
   if(!product.image)return null;
@@ -43,6 +43,6 @@ function render(){
   $('status').textContent=!products.length?'商品来源尚未接入，暂无可展示商品。':!list.length?'没有符合条件的商品。':'';
   $('products').replaceChildren(...list.map(productCard));
 }
-function categories(){const values=['',...new Set(products.map(p=>p.category))];$('categories').replaceChildren(...values.map(v=>{const b=el('button',v||'全部');b.setAttribute('aria-pressed',String(category===v));b.addEventListener('click',()=>{category=v;categories();render()});return b}))}
-async function load(){ready=false;$('retry').hidden=true;$('count').textContent='';$('products').replaceChildren();$('categories').replaceChildren();$('status').textContent='正在读取商品目录…';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./catalog.json',{cache:'no-cache',signal:controller.signal});if(!response.ok)throw new Error('Catalog unavailable');products=normalizeCatalog(await response.json());category='';ready=true;categories();render()}catch(e){console.error('Catalog load failed',e);$('status').textContent='商品目录暂不可用，请重试。';$('retry').hidden=false}finally{clearTimeout(timeout)}}
+function categories(){const values=['',...allowed];$('categories').replaceChildren(...values.map(v=>{const b=el('button',v||'全部');b.setAttribute('aria-pressed',String(category===v));b.addEventListener('click',()=>{category=v;categories();render()});return b}))}
+async function load(){ready=false;$('retry').hidden=true;$('count').textContent='';$('products').replaceChildren();$('categories').replaceChildren();$('status').textContent='正在读取商品目录…';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./catalog.json',{cache:'no-cache',signal:controller.signal});if(!response.ok)throw new Error('Catalog unavailable');products=normalizeCatalog(await response.json()).filter(p=>allowed.includes(p.category));category='';ready=true;categories();render()}catch(e){console.error('Catalog load failed',e);$('status').textContent='商品目录暂不可用，请重试。';$('retry').hidden=false}finally{clearTimeout(timeout)}}
 $('search').addEventListener('input',render);$('retry').addEventListener('click',load);load();
