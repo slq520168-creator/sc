@@ -47,7 +47,7 @@ function productCard(product){
     },{once:true})}
     select.addEventListener('change',choices);region.addEventListener('change',update);choices();return card;
   }
-  const link=el('a','前往合作平台');
+  const link=el('a',product.source==='速卖通'?'前往速卖通':'前往合作平台');
   link.className='visit';link.href=product.url;link.target='_blank';
   link.rel='sponsored noopener noreferrer';
   card.append(link);
