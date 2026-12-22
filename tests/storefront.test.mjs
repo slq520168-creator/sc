@@ -29,11 +29,13 @@ test('live offer and order gate remain in place',()=>{
  assert.match(js,/if\(!fresh\)|button\.disabled=!fresh/);
 });
 import {createWorker} from '../src/worker-runtime.mjs';
-test('home displays four local photographic assets rather than decorative silhouettes', async()=>{
+test('home displays eight local photographic assets rather than decorative silhouettes', async()=>{
  const html=read('index.html'),photos=JSON.parse(read('editorial.json'));
  assert.match(html,/<img class="hero-art" src="\.\/editorial\/hero\.webp"/);
  for(const name of ['bra','briefs','lingerie'])assert.match(html,new RegExp('<img[^>]+src="\\./editorial/'+name+'\\.webp"'));
- assert.equal(Object.keys(photos).length,4);
+ assert.equal(Object.keys(photos).length,8);
+ assert.match(html,/class="style-grid"/);
+ for(const name of ['cotton','soft','daily','lace']) assert.match(html,new RegExp('src="\\./editorial/'+name+'\\.webp"'));
  const worker=createWorker({'/catalog.json':'{"products":[]}',...photos},'abcdef1');
  for(const path of Object.keys(photos)){
    const res=await worker.fetch(new Request('https://store.example'+path));

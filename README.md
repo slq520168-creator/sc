@@ -20,3 +20,5 @@
 - 内裤：[Penki ir](https://www.pexels.com/photo/underwear-on-white-surface-11010389/)
 - 情趣内衣：[Pexels photo 9750391](https://www.pexels.com/photo/woman-in-red-lace-brassiere-and-panty-9750391/)
 素材已存入本仓库 public/editorial.json，由现有 Worker 提供静态图像，不产生额外存储资源或外部请求。
+
+风格精选摄影： [白色](https://www.pexels.com/photo/white-undergarments-beside-a-wooden-comb-8731350/)、[粉色](https://www.pexels.com/photo/pink-bra-beside-a-magazine-8731361/)、[日常](https://www.pexels.com/photo/woman-wearing-a-sports-bra-doing-yoga-5747913/)、[蕾丝](https://www.pexels.com/photo/photo-of-red-lace-underwear-9162886/)。
