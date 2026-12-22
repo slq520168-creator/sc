@@ -6,7 +6,9 @@ test('duplicate ids rejected',()=>assert.throws(()=>normalizeCatalog({products:[
 test('search and category',()=>{const list=normalizeCatalog({products:[p]});assert.equal(filterProducts(list,'TEST','Test category').length,1);assert.equal(filterProducts(list,'missing').length,0)});
 test('invalid prices not fabricated',()=>assert.equal(normalizeCatalog({products:[{...p,price:-1,currency:'USD'}]})[0].price,null));test('price format is real catalog currency and supplier chart is present only if valid',async()=>{
  const {formatCatalogPrice,normalizeSizeChart}=await import('../public/catalog.mjs');
- assert.match(formatCatalogPrice({price:4.88,currency:'USD'}),/4\.88/);
+ assert.equal(formatCatalogPrice({price:4.88,currency:'USD'}),'US$4.88');
+ assert.equal(formatCatalogPrice({price:1000,currency:'USD'}),'US$1,000.00');
+ assert.equal(formatCatalogPrice({price:29,currency:'CNY'}),'查看价格');
  assert.doesNotMatch(formatCatalogPrice({price:4.88,currency:'USD'}),/参考价/);
  assert.equal(formatCatalogPrice({price:null,currency:'USD'}),'查看价格');
  assert.equal(normalizeSizeChart(undefined),null);

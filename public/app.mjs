@@ -62,7 +62,7 @@ function productCard(product){
     select.setAttribute('aria-label','规格');region.setAttribute('aria-label','配送地区');price.className='product-price';
     for(const v of product.variants){const opt=el('option',v.option);opt.value=v.id;select.append(opt)}
     function choices(){const v=product.variants.find(x=>x.id===select.value);region.replaceChildren(...v.offers.map(o=>{let n=el('option',o.destination);n.value=o.destination;return n}));update()}
-    function update(){const o=product.variants.find(x=>x.id===select.value)?.offers.find(o=>o.destination===region.value);const fresh=o&&Date.now()-Date.parse(o.checkedAt)<=6*3600000&&Date.now()-Date.parse(product.checkedAt)<=6*3600000;price.textContent=fresh?new Intl.NumberFormat('zh-CN',{style:'currency',currency:o.currency}).format(o.priceCents/100)+'（含已核实运费）':'价格待确认';stock.textContent=fresh?'供应商库存 '+o.stock+' 件':'库存待确认';if(button)button.disabled=!fresh;}
+    function update(){const o=product.variants.find(x=>x.id===select.value)?.offers.find(o=>o.destination===region.value);const fresh=o&&Date.now()-Date.parse(o.checkedAt)<=6*3600000&&Date.now()-Date.parse(product.checkedAt)<=6*3600000;price.textContent=fresh&&o.currency==='USD'?formatCatalogPrice({price:o.priceCents/100,currency:o.currency})+'（含已核实运费）':'价格待确认';stock.textContent=fresh?'供应商库存 '+o.stock+' 件':'库存待确认';if(button)button.disabled=!fresh;}
     let button=null;card.append(select,region,price,stock);
     if(ordersOpen){button=el('button','提交订单申请');card.append(button);button.addEventListener('click',()=>{
       const form=el('form'), email=el('input'),qty=el('input'), consent=el('input'),notice=el('p','仅提交订单申请，不扣款；邮箱用于联系确认，确认前不向供应商发送个人资料。'), label=el('label','我同意使用邮箱联系确认订单。'), submit=el('button','确认提交'),result=el('p');

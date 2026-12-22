@@ -1,8 +1,9 @@
 export function httpsUrl(value){if(typeof value!=='string')return null;try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
 const validPrice=(v,c)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&typeof c==='string'&&/^[A-Z]{3}$/.test(c);
 export function formatCatalogPrice(product){
- if(!validPrice(product?.price,product?.currency)||product.price<=0)return '查看价格';
- try{return new Intl.NumberFormat('zh-CN',{style:'currency',currency:product.currency,currencyDisplay:'narrowSymbol'}).format(product.price)}catch{return '查看价格'}
+ // Supplier imports must provide an actually verified USD price; never relabel another currency.
+ if(!validPrice(product?.price,product?.currency)||product.price<=0||product.currency!=='USD')return '查看价格';
+ return 'US$'+new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(product.price);
 }
 export function normalizeSizeChart(value){
  if(!value||!['cm','in'].includes(value.unit)||!Array.isArray(value.columns)||value.columns.length<2||value.columns.length>7||!value.columns.every(v=>typeof v==='string'&&v.trim()&&v.length<=30)||!Array.isArray(value.rows)||!value.rows.length||value.rows.length>30)return null;
