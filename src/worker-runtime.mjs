@@ -9,7 +9,7 @@ export function createWorker(assets,release){
   const headers={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",'Cache-Control':'no-cache','X-SC-Commit':release};
   if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...headers,Allow:'GET, HEAD'}});
   if(!Object.hasOwn(assets,key))return new Response('Not found',{status:404,headers});
-  if(/^\/editorial\/(hero|bra|briefs|lingerie|cotton|soft|daily|lace)\.webp$/.test(key)){
+  if(key==='/size-guide.webp'||/^\/editorial\/(hero|bra|briefs|lingerie|cotton|soft|daily|lace)\.webp$/.test(key)){
     const content=request.method==='HEAD'?null:Uint8Array.from(atob(assets[key]),c=>c.charCodeAt(0));
     return new Response(content,{headers:{...headers,'Content-Type':'image/webp','Cache-Control':'public, max-age=3600'}});
   }
