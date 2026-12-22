@@ -1,11 +1,12 @@
-import {normalizeCatalog,filterProducts} from './catalog.mjs';
+import {normalizeCatalog,filterProducts,formatCatalogPrice} from './catalog.mjs';
 const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false,ordersOpen=false,page=1,totalPages=1;const PAGE_SIZE=24;
-let visibleList=[],renderEpoch=0,restoring=false;
+let visibleList=[],renderEpoch=0,restoring=false,pendingCheckout="";
 // Keep the shop tab and restore its exact browse position if Safari/PWA reloads during checkout.
 const BROWSE_KEY='sc:browse-return:v1', BROWSE_TTL=2*3600000;
-function rememberBrowse(forCheckout=false){
+function rememberBrowse(forCheckout=false,productId=''){
+  if(forCheckout&&productId){pendingCheckout=productId;$('checkout-return').hidden=false;const dialog=$('size-guide');if(dialog.open)dialog.close()}
   if(!ready)return;
-  const snapshot=JSON.stringify({category,query:$('search').value.slice(0,120),page,scrollY:Math.max(0,window.scrollY),at:Date.now()});
+  const snapshot=JSON.stringify({category,query:$('search').value.slice(0,120),page,scrollY:Math.max(0,window.scrollY),checkoutId:pendingCheckout,at:Date.now()});
   try{sessionStorage.setItem(BROWSE_KEY,snapshot)}catch{}
   if(forCheckout)try{localStorage.setItem(BROWSE_KEY,snapshot)}catch{}
 }
@@ -21,7 +22,7 @@ function getBrowseState(){
 }
 function restoreBrowseState(state){
   if(!state)return;
-  category=state.category;$('search').value=state.query.slice(0,120);
+  category=state.category;$('search').value=state.query.slice(0,120);pendingCheckout=typeof state.checkoutId==='string'?state.checkoutId:'';$('checkout-return').hidden=!pendingCheckout;
   for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===category));
 }
 function restoreBrowseScroll(state){
@@ -30,6 +31,12 @@ function restoreBrowseScroll(state){
   requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:state.scrollY,behavior:'instant'})));
 }
 window.addEventListener('pagehide',()=>rememberBrowse());
+$('continue-shopping').addEventListener('click',()=>{
+ const target=Array.from($('products').querySelectorAll('[data-product-id]')).find(card=>card.dataset.productId===pendingCheckout);
+ $('checkout-return').hidden=true;pendingCheckout='';
+ if(target)target.scrollIntoView({block:'center',behavior:'instant'});
+ rememberBrowse();try{localStorage.removeItem(BROWSE_KEY)}catch{}
+});
 
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function productImage(product){
@@ -40,31 +47,37 @@ function productImage(product){
   img.addEventListener('error',()=>img.remove(),{once:true});
   return img;
 }
-function productPrice(product){
-  if(product.price===null)return '价格以合作平台为准';
-  try{return new Intl.NumberFormat('zh-CN',{style:'currency',currency:product.currency}).format(product.price)+' · 参考价'}
-  catch{return '价格以合作平台为准'}
+function productPrice(product){return formatCatalogPrice(product)}
+function openSizeGuide(product=null){
+ const dialog=$('size-guide'),chart=product?.sizeChart;
+ const sizeLink=$('size-product-link');sizeLink.hidden=!product?.url;sizeLink.href=product?.url||'#';sizeLink.onclick=product?.url?()=>rememberBrowse(true,product.id):null;
+ $('size-product-name').textContent=product?.name||'';$('size-product-name').hidden=!product;
+ $('supplier-size').hidden=!chart;
+ const table=$('supplier-size-table');table.tHead.replaceChildren();table.tBodies[0].replaceChildren();
+ if(chart){
+  const header=el('tr');for(const value of chart.columns){const th=el('th',value);th.scope='col';header.append(th)}table.tHead.append(header);
+  for(const row of chart.rows){const tr=el('tr');row.forEach((value,i)=>{const td=el(i===0?'th':'td',value);if(i===0)td.scope='row';tr.append(td)});table.tBodies[0].append(tr)}
+  $('size-unit').textContent='单位：'+chart.unit;
+ }
+ const group=product?({'内衣':'bra','内裤':'briefs','情趣内衣':'lingerie'})[product.category]:'';
+ for(const row of $('measure-table').querySelectorAll('[data-measure]'))row.hidden=!!group&&!row.dataset.measure.split(' ').includes(group);
+ $('size-foot').textContent=chart?'请按本款商品实测尺寸选择。':'选码以本款商品尺码表为准。';
+ if(!dialog.open)dialog.showModal();
 }
+$('open-size-guide').addEventListener('click',()=>openSizeGuide());
+$('close-size-guide').addEventListener('click',()=>$('size-guide').close());
 function productDetails(product){
-  const details=el('details');
-  details.append(el('summary','商品详情'));
-  const fields=el('dl');
-  const pairs=[['来源',product.source],['分类',product.category]];
-  if(product.brand.trim())pairs.push(['品牌',product.brand.trim()]);
-  if(product.sourceTitle.trim())pairs.push(['商品原名',product.sourceTitle.trim()]);
-  for(const [label,value] of pairs)fields.append(el('dt',label),el('dd',value));
-  details.append(fields);
-  return details;
+ const button=el('button','尺码表');button.type='button';button.className='product-size';button.setAttribute('aria-label',product.name+' 尺码表');button.addEventListener('click',()=>openSizeGuide(product));return button;
 }
 function productCard(product){
   const card=el('article');
-  card.className='product';
+  card.className='product';card.dataset.productId=product.id;
   const img=productImage(product);
-  if(img)card.append(img);
-  card.append(el('h3',product.name),el('p',product.brand.trim()||product.category));
+  const photo=el('div');photo.className='product-photo';if(img)photo.append(img);card.append(photo);
+  const brand=el('p',product.brand.trim()||product.category);brand.className='product-brand';card.append(el('h3',product.name),brand);
   if(!product.variants?.length){const p=el('p',productPrice(product));p.className='product-price';card.append(p)}
-  card.append(productDetails(product));
   if(product.variants?.length){
+    card.append(productDetails(product));
     const select=el('select'),region=el('select'),price=el('p'),stock=el('p');
     select.setAttribute('aria-label','规格');region.setAttribute('aria-label','配送地区');price.className='product-price';
     for(const v of product.variants){const opt=el('option',v.option);opt.value=v.id;select.append(opt)}
@@ -82,10 +95,10 @@ function productCard(product){
   const link=el('a','下单');
   link.className='visit';link.href=product.url;link.target='_blank';
   link.rel='sponsored noopener noreferrer';
-  link.title='在合作平台完成付款（新窗口打开）';
-  link.addEventListener('click',()=>rememberBrowse(true));
-  const affiliate=el('small','推广链接 · 可能获佣');affiliate.className='affiliate-label';
-  card.append(link,affiliate);
+  link.title='另开下单窗口，本站保留浏览位置';
+  link.setAttribute('aria-describedby','shop-disclosure');
+  link.addEventListener('click',()=>rememberBrowse(true,product.id));
+  const actions=el('div');actions.className='product-actions';actions.append(productDetails(product),link);card.append(actions);
   return card;
 }
 function setCounts(){

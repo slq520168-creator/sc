@@ -57,15 +57,6 @@
       </button>
     </div>
   </section>
-  <section id="shop" class="shop" aria-labelledby="shop-title">
-    <div class="section-heading"><div><p class="eyebrow">THE SHOP</p><h2 id="shop-title">全部商品</h2></div><span id="count" class="result-count" aria-live="polite"></span></div>
-    <div class="catalog-state" id="catalog-state">
-      <p id="status" role="status">正在加载商品…</p>
-      <button id="retry" class="secondary" type="button" hidden>重新加载</button>
-    </div>
-    <div id="products" class="products"></div>
-    <div id="pagination" class="pagination" hidden><span id="page-info" aria-live="polite"></span><button id="next-page" class="secondary" type="button">查看更多</button></div>
-  </section>
   <section class="style-collection" aria-labelledby="styles-title">
     <div class="section-heading"><div><p class="eyebrow">STYLE EDIT</p><h2 id="styles-title">风格精选</h2></div></div>
     <div class="style-grid">
@@ -75,7 +66,31 @@
       <button type="button" class="style-card" data-category="情趣内衣"><img src="./editorial/lace.webp" alt="蕾丝系列服饰摄影" width="520" height="780" loading="lazy" decoding="async"><span>蕾丝系列<span aria-hidden="true">↗</span></span></button>
     </div>
   </section>
+  <section id="shop" class="shop" aria-labelledby="shop-title">
+    <div class="section-heading"><div><p class="eyebrow">THE SHOP</p><h2 id="shop-title">全部商品</h2></div><div class="shop-tools"><button type="button" class="size-guide-link" id="open-size-guide">尺码表</button><span id="count" class="result-count" aria-live="polite"></span></div></div>
+    <p class="shop-note" id="shop-disclosure">商家结算，价格以结算页为准。本站可能获得佣金。</p>
+    <div class="catalog-state" id="catalog-state">
+      <p id="status" role="status">正在加载商品…</p>
+      <button id="retry" class="secondary" type="button" hidden>重新加载</button>
+    </div>
+    <div id="products" class="products"></div>
+    <div id="pagination" class="pagination" hidden><span id="page-info" aria-live="polite"></span><button id="next-page" class="secondary" type="button">查看更多</button></div>
+  </section>
 </main>
+<dialog id="size-guide" class="size-guide" aria-labelledby="size-title">
+  <div class="dialog-head"><div><p class="eyebrow">SIZE GUIDE</p><h2 id="size-title">尺码表</h2></div><button type="button" id="close-size-guide" class="dialog-close" aria-label="关闭尺码表">×</button></div>
+  <p id="size-product-name" class="size-product-name" hidden></p>
+  <section id="supplier-size" hidden><h3>商品尺码</h3><p id="size-unit"></p><div class="table-scroll"><table id="supplier-size-table"><thead></thead><tbody></tbody></table></div></section>
+  <section id="measure-guide"><h3>身体测量表（cm）</h3>
+  <p class="size-intro">将软尺贴合身体，不要拉紧，记录净尺寸。</p>
+  <div class="table-scroll"><table id="measure-table"><thead><tr><th scope="col">测量部位</th><th scope="col">测量位置</th></tr></thead><tbody>
+  <tr data-measure="bra lingerie"><th scope="row">上胸围</th><td>沿胸部最丰满处水平测量一圈</td></tr>
+  <tr data-measure="bra"><th scope="row">下胸围</th><td>沿乳房下缘水平测量一圈</td></tr>
+  <tr data-measure="briefs lingerie"><th scope="row">腰围</th><td>沿自然腰线水平测量一圈</td></tr>
+  <tr data-measure="briefs lingerie"><th scope="row">臀围</th><td>沿臀部最丰满处水平测量一圈</td></tr>
+  </tbody></table></div><p class="size-foot" id="size-foot">选码以本款商品尺码表为准。</p><a class="secondary size-product-link" id="size-product-link" target="_blank" rel="sponsored noopener noreferrer" aria-describedby="shop-disclosure" hidden>查看本款规格</a></section>
+</dialog>
+<aside id="checkout-return" class="checkout-return" hidden aria-live="polite"><div><strong>继续购物</strong><span>下单窗口可单独关闭，商城保留浏览位置。</span></div><button type="button" id="continue-shopping">返回商品</button></aside>
 <footer class="site-footer">
   <div class="footer-inner"><div><strong>全球优选</strong><p>内衣 · 内裤 · 情趣内衣</p></div>
     <nav aria-label="页脚导航"><a href="#collections-title">商品分类</a><a href="#shop">全部商品</a></nav></div>

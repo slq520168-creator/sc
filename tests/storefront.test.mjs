@@ -47,3 +47,30 @@ test('home displays eight local photographic assets rather than decorative silho
    assert.ok(data.length<100000);
  }
 });
+test('compact shop cards remove repeated platform and reference-price copy while retaining clear purchase disclosure',()=>{
+ const html=read('index.html'),js=read('app.mjs'),css=read('style.css');
+ assert.doesNotMatch(js,/· 参考价|推广链接 · 可能获佣|\['来源',product\.source\]|\['商品原名',product\.sourceTitle/);
+ assert.match(html,/id="shop-disclosure"/);
+ assert.match(html,/本站获得佣金|本站可能获得佣金/);
+ assert.match(js,/setAttribute\('aria-describedby','shop-disclosure'\)/);
+ assert.match(css,/\.product h3\{[^}]*-webkit-line-clamp:2/);
+ assert.match(css,/\.product-actions\{[^}]*margin-top:auto/);
+});
+test('size guide is a genuine reusable dialog, never invents a missing product-specific chart',()=>{
+ const html=read('index.html'),js=read('app.mjs');
+ assert.match(html,/<dialog[^>]+id="size-guide"/);
+ assert.match(html,/<table[^>]+id="measure-table"/);
+ assert.match(js,/product\??\.sizeChart/);
+ assert.match(js,/选码以本款商品尺码表为准/);
+ assert.match(js,/showModal\(/);
+});
+test('checkout opens a separate window, stores product and browse state, and offers return to the exact item',()=>{
+ const html=read('index.html'),js=read('app.mjs');
+ assert.match(html,/id="checkout-return"/);
+ assert.match(html,/id="continue-shopping"/);
+ assert.match(js,/link\.target='_blank'/);
+ assert.match(js,/rememberBrowse\(true,product\.id\)/);
+ assert.match(js,/checkoutId:pendingCheckout/);
+ assert.match(js,/continue-shopping/);
+ assert.match(js,/dataset\.productId=product\.id/);
+});
