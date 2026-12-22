@@ -1,5 +1,5 @@
 import {normalizeCatalog,filterProducts} from './catalog.mjs';
-const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false;
+const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false,ordersOpen=false;
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function productImage(product){
   if(!product.image)return null;
@@ -29,7 +29,22 @@ function productCard(product){
   card.className='product';
   const img=productImage(product);
   if(img)card.append(img);
-  card.append(el('h3',product.name),el('p',product.source),el('p',productPrice(product)),productDetails(product));
+  card.append(el('h3',product.name),el('p',product.source));if(!product.variants?.length)card.append(el('p',productPrice(product)));card.append(productDetails(product));
+  if(product.variants?.length){
+    const select=el('select'),region=el('select'),price=el('p'),stock=el('p');
+    select.setAttribute('aria-label','规格');region.setAttribute('aria-label','配送地区');
+    for(const v of product.variants){const opt=el('option',v.option);opt.value=v.id;select.append(opt)}
+    function choices(){const v=product.variants.find(x=>x.id===select.value);region.replaceChildren(...v.offers.map(o=>{let n=el('option',o.destination);n.value=o.destination;return n}));update()}
+    function update(){const o=product.variants.find(x=>x.id===select.value)?.offers.find(o=>o.destination===region.value);const fresh=o&&Date.now()-Date.parse(o.checkedAt)<=6*3600000&&Date.now()-Date.parse(product.checkedAt)<=6*3600000;price.textContent=fresh?new Intl.NumberFormat('zh-CN',{style:'currency',currency:o.currency}).format(o.priceCents/100)+'（含已核实运费）':'价格待确认';stock.textContent=fresh?'供应商库存 '+o.stock+' 件':'库存待确认';if(button)button.disabled=!fresh;}
+    let button=null;card.append(select,region,price,stock);
+    if(ordersOpen){button=el('button','提交订单申请');card.append(button);button.addEventListener('click',()=>{
+      const form=el('form'), email=el('input'),qty=el('input'), consent=el('input'),notice=el('p','仅提交订单申请，不扣款；邮箱用于联系确认，确认前不向供应商发送个人资料。'), label=el('label','我同意使用邮箱联系确认订单。'), submit=el('button','确认提交'),result=el('p');
+      email.type='email';email.placeholder='联系邮箱';email.required=true;qty.type='number';qty.min='1';qty.max='10';qty.value='1';qty.required=true;consent.type='checkbox';consent.required=true;label.prepend(consent);submit.type='submit';result.setAttribute('role','status');
+      const requestId=crypto.randomUUID();form.append(notice,email,qty,label,submit,result);card.append(form);button.disabled=true;
+      form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;try{let r=await fetch('./api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:product.id,variantId:select.value,destination:region.value,quantity:Number(qty.value),email:email.value,consent:consent.checked,requestId})});let j=await r.json();if(!r.ok)throw new Error(j.error||'提交失败');result.textContent='订单申请编号：'+j.id+'，待确认，尚未付款。';email.disabled=qty.disabled=consent.disabled=true;}catch(err){result.textContent=err.message;submit.disabled=false}})
+    },{once:true})}
+    select.addEventListener('change',choices);region.addEventListener('change',update);choices();return card;
+  }
   const link=el('a','前往合作平台');
   link.className='visit';link.href=product.url;link.target='_blank';
   link.rel='sponsored noopener noreferrer';
@@ -44,5 +59,5 @@ function render(){
   $('products').replaceChildren(...list.map(productCard));
 }
 function categories(){const values=['',...allowed];$('categories').replaceChildren(...values.map(v=>{const b=el('button',v||'全部');b.setAttribute('aria-pressed',String(category===v));b.addEventListener('click',()=>{category=v;categories();render()});return b}))}
-async function load(){ready=false;$('retry').hidden=true;$('count').textContent='';$('products').replaceChildren();$('categories').replaceChildren();$('status').textContent='正在读取商品目录…';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./catalog.json',{cache:'no-cache',signal:controller.signal});if(!response.ok)throw new Error('Catalog unavailable');products=normalizeCatalog(await response.json()).filter(p=>allowed.includes(p.category));category='';ready=true;categories();render()}catch(e){console.error('Catalog load failed',e);$('status').textContent='商品目录暂不可用，请重试。';$('retry').hidden=false}finally{clearTimeout(timeout)}}
+async function load(){ready=false;$('retry').hidden=true;$('count').textContent='';$('products').replaceChildren();$('categories').replaceChildren();$('status').textContent='正在读取商品目录…';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./catalog.json',{cache:'no-cache',signal:controller.signal});if(!response.ok)throw new Error('Catalog unavailable');products=normalizeCatalog(await response.json()).filter(p=>allowed.includes(p.category));category='';if(products.some(p=>p.variants?.length)){try{const cfg=await fetch('./api/orders/status',{cache:'no-store',signal:controller.signal});ordersOpen=cfg.ok&&(await cfg.json()).open===true}catch{ordersOpen=false}}ready=true;categories();render()}catch(e){console.error('Catalog load failed',e);$('status').textContent='商品目录暂不可用，请重试。';$('retry').hidden=false}finally{clearTimeout(timeout)}}
 $('search').addEventListener('input',render);$('retry').addEventListener('click',load);load();
