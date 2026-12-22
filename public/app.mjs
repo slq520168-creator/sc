@@ -1,5 +1,5 @@
 import {normalizeCatalog,filterProducts} from './catalog.mjs';
-const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false,ordersOpen=false;
+const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false,ordersOpen=false,page=1,totalPages=1;const PAGE_SIZE=24;
 function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function productImage(product){
   if(!product.image)return null;
@@ -20,6 +20,7 @@ function productDetails(product){
   const fields=el('dl');
   const pairs=[['来源',product.source],['分类',product.category]];
   if(product.brand.trim())pairs.push(['品牌',product.brand.trim()]);
+  if(product.sourceTitle.trim())pairs.push(['商品原名',product.sourceTitle.trim()]);
   for(const [label,value] of pairs)fields.append(el('dt',label),el('dd',value));
   details.append(fields);
   return details;
@@ -61,17 +62,21 @@ function render(){
   $('count').textContent=products.length?list.length+' 件':'';
   $('status').textContent=!products.length?'暂无可购买商品，敬请期待。':!list.length?'没有找到相关商品，试试其他分类或关键词。':'';
   $('catalog-state').hidden=list.length>0;
-  $('products').replaceChildren(...list.map(productCard));
+  totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));page=Math.min(page,totalPages);
+  $('products').replaceChildren(...list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).map(productCard));
+  $('pagination').hidden=totalPages<=1;
+  $('page-info').textContent=page+' / '+totalPages;
+  $('prev-page').disabled=page<=1; $('next-page').disabled=page>=totalPages;
 }
 function setCategory(value){
   if(value!==''&&!allowed.includes(value))return;
-  category=value;
+  category=value;page=1;
   for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===category));
   render();
   $('shop').scrollIntoView({block:'start'});
 }
 async function load(){
-  ready=false;ordersOpen=false;$('retry').hidden=true;$('count').textContent='';
+  ready=false;ordersOpen=false;page=1;$('pagination').hidden=true;$('retry').hidden=true;$('count').textContent='';
   $('products').replaceChildren();$('catalog-state').hidden=false;
   $('status').textContent='正在加载商品…';
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
@@ -90,6 +95,9 @@ async function load(){
 }
 for(const b of $('categories').querySelectorAll('[data-filter]'))b.addEventListener('click',()=>setCategory(b.dataset.filter));
 for(const b of document.querySelectorAll('[data-category]'))b.addEventListener('click',()=>setCategory(b.dataset.category));
-$('search').addEventListener('input',render);
+$('search').addEventListener('input',()=>{page=1;render()});
+function changePage(delta){const next=page+delta;if(next<1||next>totalPages)return;page=next;render();$('shop').scrollIntoView({block:'start'});}
+$('prev-page').addEventListener('click',()=>changePage(-1));
+$('next-page').addEventListener('click',()=>changePage(1));
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('shop').scrollIntoView({block:'start'})});
 $('retry').addEventListener('click',load);load();

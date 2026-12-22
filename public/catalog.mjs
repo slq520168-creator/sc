@@ -8,6 +8,6 @@ export function normalizeCatalog(data){if(!data||!Array.isArray(data.products))t
   return {id:v.id,option:v.option,image:httpsUrl(v.image),offers};}):[];
  if(!httpsUrl(p.url)&&!variants.some(v=>v.offers.length))throw new Error('Invalid product');
  seen.add(p.id);
- return {id:p.id,name:p.name,source:p.source,category:typeof p.category==='string'&&p.category.trim()?p.category.trim():'其他',brand:typeof p.brand==='string'?p.brand:'',url:httpsUrl(p.url),image:httpsUrl(p.image),images:Array.isArray(p.images)?p.images.map(httpsUrl).filter(Boolean):[],checkedAt:p.checkedAt,variants,price:validPrice(p.price,p.currency)?p.price:null,currency:p.currency}
+ return {id:p.id,name:p.name,source:p.source,category:typeof p.category==='string'&&p.category.trim()?p.category.trim():'其他',brand:typeof p.brand==='string'?p.brand:'',sourceTitle:typeof p.sourceTitle==='string'?p.sourceTitle:'',url:httpsUrl(p.url),image:httpsUrl(p.image),images:Array.isArray(p.images)?p.images.map(httpsUrl).filter(Boolean):[],checkedAt:p.checkedAt,variants,price:validPrice(p.price,p.currency)?p.price:null,currency:p.currency}
 })}
-export function filterProducts(products,query='',category=''){const q=query.trim().toLowerCase();return products.filter(p=>(!category||p.category===category)&&[p.name,p.brand,p.source,p.category].join(' ').toLowerCase().includes(q))}
+export function filterProducts(products,query='',category=''){const q=query.trim().toLowerCase();return products.filter(p=>(!category||p.category===category)&&[p.name,p.brand,p.source,p.category,p.sourceTitle].join(' ').toLowerCase().includes(q))}
