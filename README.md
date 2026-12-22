@@ -12,3 +12,11 @@
 ## 已审核商品和订单
 `tools/publish-reviewed.mjs` 将实测供货目录、准许使用图片、逐规格运费和有效零售价核验后的数据转换为待发布目录；未核实或库存过期的商品不会通过。供应商成本不进入公开目录。
 `src/order-service.mjs` 只接受已开放、已核实价格/库存的 SKU 及同站订单请求，持久化至独立 SC 数据库，并防止重试重复订单。默认关闭；迁移文件准备完成，必须在独立数据库绑定、合法付款和履约配置验收后才开放。当前不接受真实付款、不自动向供应商传送客户数据。
+
+## 首页摄影来源
+仅作分类与首页风格展示，非商品、库存或供货授权证明。照片经 [Pexels 免费许可](https://www.pexels.com/license/) 允许在电商网站使用并压缩为 WebP：
+- 首页：[cottonbro studio](https://www.pexels.com/photo/women-wearing-lingerie-10212048/)
+- 内衣：[cottonbro studio](https://www.pexels.com/photo/woman-in-satin-white-bra-6568233/)
+- 内裤：[Penki ir](https://www.pexels.com/photo/underwear-on-white-surface-11010389/)
+- 情趣内衣：[Pexels photo 9750391](https://www.pexels.com/photo/woman-in-red-lace-brassiere-and-panty-9750391/)
+素材已存入本仓库 public/editorial.json，由现有 Worker 提供静态图像，不产生额外存储资源或外部请求。
