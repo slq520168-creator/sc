@@ -1,6 +1,6 @@
 import {normalizeCatalog,filterProducts,formatCatalogPrice,selectFeaturedProducts,filterPrice} from './catalog.mjs';
 const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',featuredMode=true,priceMin=null,priceMax=null,ready=false,ordersOpen=false,page=1,totalPages=1;const PAGE_SIZE=24;
-let visibleList=[],renderEpoch=0,restoring=false,pendingCheckout="";
+let visibleList=[],renderEpoch=0,restoring=false,pendingCheckout="";let sharedProductId=new URL(location.href).searchParams.get('product')||'',shareRecord=null,shareFile=null,shareEpoch=0;
 // Keep the shop tab and restore its exact browse position if Safari/PWA reloads during checkout.
 const BROWSE_KEY='sc:browse-return:v1', BROWSE_TTL=2*3600000;
 function rememberBrowse(forCheckout=false,productId=''){
@@ -50,11 +50,18 @@ function productImage(product){
 function productPrice(product){return formatCatalogPrice(product)}
 $('open-size-guide').addEventListener('click',()=>$('size-guide').showModal());
 $('close-size-guide').addEventListener('click',()=>$('size-guide').close());
+function leaveSharedView(){if(!sharedProductId)return;sharedProductId='';const url=new URL(location.href);url.searchParams.delete('product');history.replaceState(null,'',url)}
+function shopShareUrl(product){const u=new URL('/',location.origin);u.searchParams.set('product',product.id);u.hash='shop';return u.href}
+function shareIcon(product){const b=el('button');b.type='button';b.className='product-share';b.setAttribute('aria-label','分享商品');b.title='分享商品';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2');svg.append(path);b.append(svg);b.addEventListener('click',()=>openShare(product));return b}
+async function openShare(product){const stamp=++shareEpoch;shareRecord=product;shareFile=null;$('share-photo').src=product.image||'';$('share-photo').alt=product.name;$('share-name').textContent=product.name;$('share-price').textContent=productPrice(product);$('share-status').textContent='';$('send-share').disabled=typeof navigator.share==='function';$('send-share').textContent=typeof navigator.share==='function'?'加载图片…':'保存图片';$('share-product').showModal();if(typeof navigator.share!=='function')return;try{const r=await fetch('/api/share-image?product='+encodeURIComponent(product.id),{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error('image');const blob=await r.blob();const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';const file=new File([blob],'全球优选-'+product.id+'.'+ext,{type:blob.type});if(stamp===shareEpoch&&$('share-product').open){shareFile=file}}catch{}finally{if(stamp===shareEpoch&&$('share-product').open){$('send-share').disabled=false;$('send-share').textContent=shareFile&&navigator.canShare?.({files:[shareFile]})?'分享图片':'分享链接'}}}
+$('close-share').addEventListener('click',()=>$('share-product').close());
+$('copy-share').addEventListener('click',async()=>{if(!shareRecord)return;try{await navigator.clipboard.writeText(shopShareUrl(shareRecord));$('share-status').textContent='链接已复制'}catch{$('share-status').textContent='无法复制链接，请使用分享按钮'}});
+$('send-share').addEventListener('click',async()=>{if(!shareRecord)return;const product=shareRecord,url=shopShareUrl(product);if(typeof navigator.share!=='function'){const a=el('a');a.href='/api/share-image?product='+encodeURIComponent(product.id);a.target='_blank';a.rel='noopener';a.click();return}const data={title:product.name,text:product.name+' '+productPrice(product),url};try{if(shareFile&&navigator.canShare?.({files:[shareFile]}))await navigator.share({...data,files:[shareFile]});else await navigator.share(data)}catch(e){if(e.name!=='AbortError')$('share-status').textContent='分享未成功，可复制商品链接'}});
 function productCard(product){
   const card=el('article');
   card.className='product';card.dataset.productId=product.id;
   const img=productImage(product);
-  const photo=el('div');photo.className='product-photo';if(img)photo.append(img);card.append(photo);
+  const photo=el('div');photo.className='product-photo';if(img)photo.append(img);if(img)photo.append(shareIcon(product));card.append(photo);
   const brand=el('p',product.sizes?.length?'尺码 '+product.sizes.join(' / '):product.brand.trim()||product.category);brand.className='product-brand';card.append(el('h3',product.name),brand);
   if(!product.variants?.length){const p=el('p',productPrice(product));p.className='product-price';card.append(p)}
   if(product.variants?.length){
@@ -72,13 +79,13 @@ function productCard(product){
     },{once:true})}
     select.addEventListener('change',choices);region.addEventListener('change',update);choices();return card;
   }
-  const link=el('a','下单');
+  const link=el('a','立即下单');
   link.className='visit';link.href=product.url;link.target='_blank';
   link.rel='sponsored noopener noreferrer';
   link.title='商家结算，另开下单窗口，商城保留浏览位置';
-  link.setAttribute('aria-label','下单（广告链接）');const ad=el('small','广告');ad.className='paid-link-tag';link.append(ad);
+  link.setAttribute('aria-label','立即下单（有偿链接）');const paid=el('small','有偿链接');paid.className='paid-link-tag';
   link.addEventListener('click',()=>rememberBrowse(true,product.id));
-  const actions=el('div');actions.className='product-actions';actions.append(link);card.append(actions);
+  const actions=el('div');actions.className='product-actions';actions.append(link,paid);card.append(actions);
   return card;
 }
 function setCounts(){
@@ -105,10 +112,10 @@ function render(){
   renderEpoch++;restoring=false;page=1;
   const query=$('search').value.trim();
   const filtered=!!query||priceMin!==null||priceMax!==null;
-  const onHome=featuredMode&&!category&&!filtered;
-  visibleList=onHome?selectFeaturedProducts(products):filterPrice(filterProducts(products,query,category),priceMin,priceMax);
-  $('shop-title').textContent=onHome?'首页精选':filtered?'搜索结果':category||'全部商品';
-  $('count').textContent=products.length?'共 '+visibleList.length+' 款':'';
+  const shared=sharedProductId?products.find(p=>p.id===sharedProductId):null;const onHome=!shared&&featuredMode&&!category&&!filtered;
+  visibleList=shared?[shared]:onHome?selectFeaturedProducts(products):filterPrice(filterProducts(products,query,category),priceMin,priceMax);
+  $('shop-title').textContent=shared?'商品详情':onHome?'优选推荐':filtered?'搜索结果':category||'全部商品';
+  $('count').textContent=!shared&&!onHome&&products.length?'共 '+visibleList.length+' 款':'';
   $('status').textContent=!products.length?'暂无可购买商品，敬请期待。':!visibleList.length?'没有找到相关商品，试试其他分类或关键词。':'';
   $('catalog-state').hidden=visibleList.length>0;
   totalPages=onHome?1:Math.max(1,Math.ceil(visibleList.length/PAGE_SIZE));
@@ -134,22 +141,22 @@ if(typeof IntersectionObserver==='function'){
 }
 function setCategory(value){
   if(value!==''&&!allowed.includes(value))return;
-  featuredMode=false;category=value;page=1;
+  leaveSharedView();featuredMode=false;category=value;page=1;
   for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===category));
   render();
   $('shop').scrollIntoView({block:'start'});
 }
 function validBound(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null}
 function syncPriceButton(){$('open-price-filter').setAttribute('aria-pressed',String(priceMin!==null||priceMax!==null))}
-function applyPrice(min,max){priceMin=min;priceMax=max;syncPriceButton();render();$('shop').scrollIntoView({block:'start'});rememberBrowse()}
+function applyPrice(min,max){leaveSharedView();priceMin=min;priceMax=max;syncPriceButton();render();$('shop').scrollIntoView({block:'start'});rememberBrowse()}
 $('open-price-filter').addEventListener('click',()=>{$('price-min').value=priceMin??'';$('price-max').value=priceMax??'';$('price-max').setCustomValidity('');$('price-filter').showModal()});
 $('close-price-filter').addEventListener('click',()=>$('price-filter').close());
 for(const id of ['price-min','price-max'])$(id).addEventListener('input',()=>$('price-max').setCustomValidity(''));
 $('price-form').addEventListener('submit',e=>{e.preventDefault();const min=validBound($('price-min').valueAsNumber),max=validBound($('price-max').valueAsNumber);if(min!==null&&max!==null&&min>max){$('price-max').setCustomValidity('最高价不能低于最低价');$('price-max').reportValidity();return}$('price-filter').close();applyPrice(min,max)});
 $('clear-price').addEventListener('click',()=>{$('price-min').value='';$('price-max').value='';$('price-max').setCustomValidity('');$('price-filter').close();applyPrice(null,null)});
-document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();featuredMode=true;category='';priceMin=priceMax=null;$('search').value='';syncPriceButton();for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed','false');render();window.scrollTo({top:0,behavior:'instant'});rememberBrowse()});
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();leaveSharedView();featuredMode=true;category='';priceMin=priceMax=null;$('search').value='';syncPriceButton();for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed','false');render();window.scrollTo({top:0,behavior:'instant'});rememberBrowse()});
 async function load(){
-  const returnState=getBrowseState();
+  const returnState=sharedProductId?null:getBrowseState();
   ready=false;ordersOpen=false;page=1;$('pagination').hidden=true;$('retry').hidden=true;$('count').textContent='';
   $('products').replaceChildren();$('catalog-state').hidden=false;
   $('status').textContent='正在加载商品…';
@@ -169,7 +176,7 @@ async function load(){
 }
 for(const b of $('categories').querySelectorAll('[data-filter]'))b.addEventListener('click',()=>setCategory(b.dataset.filter));
 for(const b of document.querySelectorAll('[data-category]'))b.addEventListener('click',()=>setCategory(b.dataset.category));
-$('search').addEventListener('input',()=>{page=1;render()});
+$('search').addEventListener('input',()=>{leaveSharedView();page=1;render()});
 $('next-page').addEventListener('click',()=>appendNext());
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('shop').scrollIntoView({block:'start'})});
 $('retry').addEventListener('click',load);load();
