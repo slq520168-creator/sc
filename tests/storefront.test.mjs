@@ -53,7 +53,9 @@ test('compact shop cards and concise promotion disclosure',()=>{
  assert.doesNotMatch(html,/商家结算，价格以结算页为准。本站可能获得佣金。/);
  assert.doesNotMatch(html,/广告商品|id="shop-disclosure"|id="page-info"|<footer\b/);
  assert.doesNotMatch(html,/推广合作|成交获佣|THE SHOP|STYLE EDIT|SIZE GUIDE<\/p>/);
- assert.match(js,/setAttribute\('aria-label','立即下单（有偿链接）'\)/);
+ assert.match(js,/setAttribute\('aria-label','立即下单'\)/);
+ assert.doesNotMatch(js,/有偿链接|付费链接/);
+ assert.match(css,/\.share-dialog \.price-buttons\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.doesNotMatch(js,/广告/);
  assert.match(html,/class="brand-mark" src="\.\/icon-192\.png"/);
  assert.match(html,/<h2 id="shop-title">优选推荐<\/h2>/);
@@ -121,6 +123,6 @@ test('product share links contain real product image metadata and no fabricated 
 test('share image endpoint accepts only real catalog photos and validates upstream image type',async()=>{
  const catalog={products:[{id:'ok',name:'test',image:'https://cdn.shopify.com/photo.jpg'},{id:'bad',image:'https://example.net/photo.jpg'}]};
  const w=createWorker({'/catalog.json':JSON.stringify(catalog)},'abcdef1');const saved=globalThis.fetch;let calls=0;
- globalThis.fetch=async(url,opts)=>{calls++;assert.equal(url,'https://cdn.shopify.com/photo.jpg');assert.equal(opts.redirect,'error');return new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/jpeg'}})};
+ globalThis.fetch=async(url,opts)=>{calls++;assert.equal(url,'https://cdn.shopify.com/photo.jpg');assert.equal(opts.redirect,'manual');return new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/jpeg'}})};
  try{let r=await w.fetch(new Request('https://store.example/api/share-image?product=bad'));assert.equal(r.status,404);assert.equal(calls,0);r=await w.fetch(new Request('https://store.example/api/share-image?product=ok'));assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/jpeg');assert.equal((await r.arrayBuffer()).byteLength,3);assert.equal(calls,1)}finally{globalThis.fetch=saved}
 });

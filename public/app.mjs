@@ -83,9 +83,9 @@ function productCard(product){
   link.className='visit';link.href=product.url;link.target='_blank';
   link.rel='sponsored noopener noreferrer';
   link.title='商家结算，另开下单窗口，商城保留浏览位置';
-  link.setAttribute('aria-label','立即下单（有偿链接）');const paid=el('small','有偿链接');paid.className='paid-link-tag';
+  link.setAttribute('aria-label','立即下单');link.setAttribute('aria-describedby','shop-relationship');
   link.addEventListener('click',()=>rememberBrowse(true,product.id));
-  const actions=el('div');actions.className='product-actions';actions.append(link,paid);card.append(actions);
+  const actions=el('div');actions.className='product-actions';actions.append(link);card.append(actions);
   return card;
 }
 function setCounts(){
