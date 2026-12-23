@@ -52,7 +52,8 @@ test('compact shop cards and concise promotion disclosure',()=>{
  assert.doesNotMatch(js,/· 参考价|推广链接 · 可能获佣/);
  assert.doesNotMatch(html,/商家结算，价格以结算页为准。本站可能获得佣金。/);
  assert.match(html,/id="shop-disclosure"/);
- assert.match(html,/成交获佣/);
+ assert.match(html,/id="shop-disclosure">广告商品<\/span>/);
+ assert.doesNotMatch(html,/推广合作|成交获佣|THE SHOP|STYLE EDIT|SIZE GUIDE<\/p>/);
  assert.match(js,/setAttribute\('aria-describedby','shop-disclosure'\)/);
  assert.match(css,/\.product h3\{[^}]*-webkit-line-clamp:2/);
  assert.match(css,/\.product-actions\{[^}]*margin-top:auto/);
