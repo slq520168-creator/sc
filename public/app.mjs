@@ -1,12 +1,12 @@
-import {normalizeCatalog,filterProducts,formatCatalogPrice} from './catalog.mjs';
-const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',ready=false,ordersOpen=false,page=1,totalPages=1;const PAGE_SIZE=24;
+import {normalizeCatalog,filterProducts,formatCatalogPrice,selectFeaturedProducts,filterPrice} from './catalog.mjs';
+const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',featuredMode=true,priceMin=null,priceMax=null,ready=false,ordersOpen=false,page=1,totalPages=1;const PAGE_SIZE=24;
 let visibleList=[],renderEpoch=0,restoring=false,pendingCheckout="";
 // Keep the shop tab and restore its exact browse position if Safari/PWA reloads during checkout.
 const BROWSE_KEY='sc:browse-return:v1', BROWSE_TTL=2*3600000;
 function rememberBrowse(forCheckout=false,productId=''){
   if(forCheckout&&productId){pendingCheckout=productId;$('checkout-return').hidden=false;const dialog=$('size-guide');if(dialog.open)dialog.close()}
   if(!ready)return;
-  const snapshot=JSON.stringify({category,query:$('search').value.slice(0,120),page,scrollY:Math.max(0,window.scrollY),checkoutId:pendingCheckout,at:Date.now()});
+  const snapshot=JSON.stringify({category,featured:featuredMode,priceMin,priceMax,query:$('search').value.slice(0,120),page,scrollY:Math.max(0,window.scrollY),checkoutId:pendingCheckout,at:Date.now()});
   try{sessionStorage.setItem(BROWSE_KEY,snapshot)}catch{}
   if(forCheckout)try{localStorage.setItem(BROWSE_KEY,snapshot)}catch{}
 }
@@ -22,8 +22,8 @@ function getBrowseState(){
 }
 function restoreBrowseState(state){
   if(!state)return;
-  category=state.category;$('search').value=state.query.slice(0,120);pendingCheckout=typeof state.checkoutId==='string'?state.checkoutId:'';$('checkout-return').hidden=!pendingCheckout;
-  for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===category));
+  category=state.category;featuredMode=state.featured===true||(state.featured===undefined&&!state.category&&!state.query&&!state.checkoutId);priceMin=validBound(state.priceMin);priceMax=validBound(state.priceMax);if(priceMin!==null&&priceMax!==null&&priceMin>priceMax){priceMin=null;priceMax=null}syncPriceButton();$('search').value=state.query.slice(0,120);pendingCheckout=typeof state.checkoutId==='string'?state.checkoutId:'';$('checkout-return').hidden=!pendingCheckout;
+  for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(!featuredMode&&b.dataset.filter===category));
 }
 function restoreBrowseScroll(state){
   if(!state)return;
@@ -76,7 +76,7 @@ function productCard(product){
   link.className='visit';link.href=product.url;link.target='_blank';
   link.rel='sponsored noopener noreferrer';
   link.title='商家结算，另开下单窗口，商城保留浏览位置';
-  link.setAttribute('aria-describedby','shop-disclosure');
+  link.setAttribute('aria-label','下单（广告链接）');const ad=el('small','广告');ad.className='paid-link-tag';link.append(ad);
   link.addEventListener('click',()=>rememberBrowse(true,product.id));
   const actions=el('div');actions.className='product-actions';actions.append(link);card.append(actions);
   return card;
@@ -91,8 +91,7 @@ function setCounts(){
   }
 }
 function updatePagination(){
-  $('pagination').hidden=!visibleList.length;
-  $('page-info').textContent='已展示 '+Math.min(page*PAGE_SIZE,visibleList.length)+' / '+visibleList.length+' 款';
+  $('pagination').hidden=!visibleList.length||page>=totalPages;
   $('next-page').hidden=page>=totalPages;
 }
 function appendNext(){
@@ -105,13 +104,15 @@ function render(){
   if(!ready)return;
   renderEpoch++;restoring=false;page=1;
   const query=$('search').value.trim();
-  visibleList=filterProducts(products,query,category);
-  $('shop-title').textContent=category|| (query?'搜索结果':'全部商品');
+  const filtered=!!query||priceMin!==null||priceMax!==null;
+  const onHome=featuredMode&&!category&&!filtered;
+  visibleList=onHome?selectFeaturedProducts(products):filterPrice(filterProducts(products,query,category),priceMin,priceMax);
+  $('shop-title').textContent=onHome?'首页精选':filtered?'搜索结果':category||'全部商品';
   $('count').textContent=products.length?'共 '+visibleList.length+' 款':'';
   $('status').textContent=!products.length?'暂无可购买商品，敬请期待。':!visibleList.length?'没有找到相关商品，试试其他分类或关键词。':'';
   $('catalog-state').hidden=visibleList.length>0;
-  totalPages=Math.max(1,Math.ceil(visibleList.length/PAGE_SIZE));
-  $('products').replaceChildren(...visibleList.slice(0,PAGE_SIZE).map(productCard));
+  totalPages=onHome?1:Math.max(1,Math.ceil(visibleList.length/PAGE_SIZE));
+  $('products').replaceChildren(...visibleList.slice(0,onHome?30:PAGE_SIZE).map(productCard));
   updatePagination();
 }
 async function restoreLoaded(state){
@@ -133,11 +134,20 @@ if(typeof IntersectionObserver==='function'){
 }
 function setCategory(value){
   if(value!==''&&!allowed.includes(value))return;
-  category=value;page=1;
+  featuredMode=false;category=value;page=1;
   for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===category));
   render();
   $('shop').scrollIntoView({block:'start'});
 }
+function validBound(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:null}
+function syncPriceButton(){$('open-price-filter').setAttribute('aria-pressed',String(priceMin!==null||priceMax!==null))}
+function applyPrice(min,max){priceMin=min;priceMax=max;syncPriceButton();render();$('shop').scrollIntoView({block:'start'});rememberBrowse()}
+$('open-price-filter').addEventListener('click',()=>{$('price-min').value=priceMin??'';$('price-max').value=priceMax??'';$('price-max').setCustomValidity('');$('price-filter').showModal()});
+$('close-price-filter').addEventListener('click',()=>$('price-filter').close());
+for(const id of ['price-min','price-max'])$(id).addEventListener('input',()=>$('price-max').setCustomValidity(''));
+$('price-form').addEventListener('submit',e=>{e.preventDefault();const min=validBound($('price-min').valueAsNumber),max=validBound($('price-max').valueAsNumber);if(min!==null&&max!==null&&min>max){$('price-max').setCustomValidity('最高价不能低于最低价');$('price-max').reportValidity();return}$('price-filter').close();applyPrice(min,max)});
+$('clear-price').addEventListener('click',()=>{$('price-min').value='';$('price-max').value='';$('price-max').setCustomValidity('');$('price-filter').close();applyPrice(null,null)});
+document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();featuredMode=true;category='';priceMin=priceMax=null;$('search').value='';syncPriceButton();for(const b of $('categories').querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed','false');render();window.scrollTo({top:0,behavior:'instant'});rememberBrowse()});
 async function load(){
   const returnState=getBrowseState();
   ready=false;ordersOpen=false;page=1;$('pagination').hidden=true;$('retry').hidden=true;$('count').textContent='';

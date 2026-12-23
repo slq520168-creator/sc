@@ -51,10 +51,10 @@ test('compact shop cards and concise promotion disclosure',()=>{
  const html=read('index.html'),js=read('app.mjs'),css=read('style.css');
  assert.doesNotMatch(js,/· 参考价|推广链接 · 可能获佣/);
  assert.doesNotMatch(html,/商家结算，价格以结算页为准。本站可能获得佣金。/);
- assert.match(html,/id="shop-disclosure"/);
- assert.match(html,/id="shop-disclosure">广告商品<\/span>/);
+ assert.doesNotMatch(html,/广告商品|id="shop-disclosure"|id="page-info"|<footer\b/);
  assert.doesNotMatch(html,/推广合作|成交获佣|THE SHOP|STYLE EDIT|SIZE GUIDE<\/p>/);
- assert.match(js,/setAttribute\('aria-describedby','shop-disclosure'\)/);
+ assert.match(js,/setAttribute\('aria-label','下单（广告链接）'\)/);
+ assert.doesNotMatch(js,/已展示/);
  assert.match(css,/\.product h3\{[^}]*-webkit-line-clamp:2/);
  assert.match(css,/\.product-actions\{[^}]*margin-top:auto/);
 });
@@ -83,4 +83,26 @@ test('checkout opens a separate window, stores product and browse state, and off
  assert.match(js,/checkoutId:pendingCheckout/);
  assert.match(js,/continue-shopping/);
  assert.match(js,/dataset\.productId=product\.id/);
+});
+
+import {normalizeCatalog,selectFeaturedProducts,filterPrice} from '../public/catalog.mjs';
+test('homepage has exactly 30 unique existing USD products and all categories remain available',()=>{
+ const catalog=normalizeCatalog(JSON.parse(read('catalog.json'))),featured=selectFeaturedProducts(catalog);
+ assert.equal(featured.length,30);assert.equal(new Set(featured.map(x=>x.id)).size,30);
+ for(const category of ['内衣','内裤','情趣内衣'])assert.equal(featured.filter(x=>x.category===category).length,10);
+ assert.ok(featured.every(x=>x.url&&x.image&&x.currency==='USD'&&x.price>0&&x.price<=15));
+ assert.equal(catalog.length,964);
+ const js=read('app.mjs');assert.match(js,/featuredMode=false;category=value/);assert.match(js,/selectFeaturedProducts\(products\)/);
+});
+test('price search uses existing USD prices without additional requests',()=>{
+ const products=[{price:2,currency:'USD'},{price:5,currency:'USD'},{price:10,currency:'USD'},{price:3,currency:'EUR'},{price:null,currency:'USD'}];
+ assert.deepEqual(filterPrice(products,2,5),products.slice(0,2));assert.deepEqual(filterPrice(products,null,2),[products[0]]);assert.deepEqual(filterPrice(products,10,null),[products[2]]);
+ assert.equal(filterPrice(products,null,null).length,5);assert.match(read('index.html'),/id="open-price-filter"/);assert.match(read('app.mjs'),/filterPrice\(filterProducts/);
+});
+test('PWA manifest, iPhone touch icon and PNG assets return correct types and dimensions',async()=>{
+ const html=read('index.html'),manifest=JSON.parse(read('manifest.webmanifest')),icons=JSON.parse(read('pwa-icons.json'));
+ assert.match(html,/rel="manifest"/);assert.match(html,/rel="apple-touch-icon" href="\.\/icon-180\.png"/);assert.equal(manifest.name,'全球优选');assert.equal(manifest.display,'standalone');
+ const w=createWorker({'/catalog.json':'{"products":[]}','/manifest.webmanifest':JSON.stringify(manifest),...icons},'abcdef1');
+ let r=await w.fetch(new Request('https://store.example/manifest.webmanifest'));assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^application\/manifest\+json/);
+ for(const size of [180,192,512]){r=await w.fetch(new Request('https://store.example/icon-'+size+'.png'));assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/png');const png=Buffer.from(await r.arrayBuffer());assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size)}
 });

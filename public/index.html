@@ -6,6 +6,11 @@
 <meta name="description" content="全球优选，专注内衣、内裤与情趣内衣。">
 <meta name="theme-color" content="#f8f4ef">
 <title>全球优选 · 贴身衣橱</title>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="全球优选">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>
 </head>
@@ -20,12 +25,12 @@
     <div class="search-box">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
       <label class="sr-only" for="search">搜索商品</label>
-      <input id="search" type="search" placeholder="搜索款式、品牌" autocomplete="off">
+      <input id="search" type="search" placeholder="搜索款式、品牌" autocomplete="off"><button type="button" id="open-price-filter" class="price-search" aria-haspopup="dialog" aria-label="价格搜索" title="价格搜索">$</button>
     </div>
-    <button type="button" class="size-guide-link" id="open-size-guide">尺码表</button>
+    <button type="button" class="size-guide-link" id="open-size-guide" aria-label="尺码表" title="尺码表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v5m4-5v3m4-3v5m3-5v3"/></svg></button>
   </div>
   <nav id="categories" class="category-nav" aria-label="商品分类">
-    <button type="button" data-filter="" aria-pressed="true">全部<span class="category-count" aria-hidden="true"></span></button>
+    <button type="button" data-filter="" aria-pressed="false">全部<span class="category-count" aria-hidden="true"></span></button>
     <button type="button" data-filter="内衣" aria-pressed="false">内衣<span class="category-count" aria-hidden="true"></span></button>
     <button type="button" data-filter="内裤" aria-pressed="false">内裤<span class="category-count" aria-hidden="true"></span></button>
     <button type="button" data-filter="情趣内衣" aria-pressed="false">情趣内衣<span class="category-count" aria-hidden="true"></span></button>
@@ -68,24 +73,22 @@
     </div>
   </section>
   <section id="shop" class="shop" aria-labelledby="shop-title">
-    <div class="section-heading"><div><h2 id="shop-title">全部商品</h2></div><div class="shop-tools"><span class="shop-disclosure" id="shop-disclosure">广告商品</span><span id="count" class="result-count" aria-live="polite"></span></div></div>
+    <div class="section-heading"><div><h2 id="shop-title">首页精选</h2></div><div class="shop-tools"><span id="count" class="result-count" aria-live="polite"></span></div></div>
     <div class="catalog-state" id="catalog-state">
       <p id="status" role="status">正在加载商品…</p>
       <button id="retry" class="secondary" type="button" hidden>重新加载</button>
     </div>
     <div id="products" class="products"></div>
-    <div id="pagination" class="pagination" hidden><span id="page-info" aria-live="polite"></span><button id="next-page" class="secondary" type="button">查看更多</button></div>
+    <div id="pagination" class="pagination" hidden><button id="next-page" class="secondary" type="button">查看更多</button></div>
   </section>
 </main>
+<dialog id="price-filter" class="price-dialog" aria-labelledby="price-title"><div class="dialog-head"><h2 id="price-title">价格搜索（USD）</h2><button type="button" id="close-price-filter" class="dialog-close" aria-label="关闭">×</button></div><form id="price-form"><div class="price-range"><label>最低价<input id="price-min" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不限"></label><label>最高价<input id="price-max" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不限"></label></div><div class="price-buttons"><button type="button" id="clear-price">清除</button><button type="submit">搜索</button></div></form></dialog>
 <dialog id="size-guide" class="size-guide" aria-labelledby="size-title">
   <div class="dialog-head"><div><h2 id="size-title">尺码表</h2></div><button type="button" id="close-size-guide" class="dialog-close" aria-label="关闭尺码表">×</button></div>
   <img class="size-guide-image" src="./size-guide.webp" alt="内衣尺码参考指南：测量方法、罩杯判定、文胸和内裤尺码对照表" width="864" height="1152" loading="lazy" decoding="async">
   <p class="size-foot">通用参考，具体尺码以商品规格为准。</p>
 </dialog>
 <aside id="checkout-return" class="checkout-return" hidden aria-live="polite"><div><strong>继续购物</strong><span>关闭下单窗口即可继续购物。</span></div><button type="button" id="continue-shopping">返回商品</button></aside>
-<footer class="site-footer">
-  <div class="footer-inner"><div><strong>全球优选</strong><p>内衣 · 内裤 · 情趣内衣</p></div>
-    <nav aria-label="页脚导航"><a href="#collections-title">商品分类</a><a href="#shop">全部商品</a></nav></div>
-</footer>
+
 </body>
 </html>
