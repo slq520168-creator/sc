@@ -15,3 +15,9 @@ test('invalid prices not fabricated',()=>assert.equal(normalizeCatalog({products
  assert.equal(normalizeSizeChart({unit:'cm',columns:['尺码','胸围'],rows:[['M','84–88']]}).rows[0][1],'84–88');
  assert.equal(normalizeSizeChart({unit:'cm',columns:['尺码','胸围'],rows:[['M','未知']]}),null);
 });
+test('affiliate sizes are optional, safe, and never fabricate offers',()=>{
+ const [row]=normalizeCatalog({products:[{...p,sizes:['S','M','L','XL'],price:15.99,currency:'USD'}]});
+ assert.deepEqual(row.sizes,['S','M','L','XL']);
+ assert.deepEqual(row.variants,[]);
+ assert.deepEqual(normalizeCatalog({products:[{...p,sizes:['S','S','<script>','',false]}]})[0].sizes,['S']);
+});

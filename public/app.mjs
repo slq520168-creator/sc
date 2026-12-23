@@ -55,7 +55,7 @@ function productCard(product){
   card.className='product';card.dataset.productId=product.id;
   const img=productImage(product);
   const photo=el('div');photo.className='product-photo';if(img)photo.append(img);card.append(photo);
-  const brand=el('p',product.brand.trim()||product.category);brand.className='product-brand';card.append(el('h3',product.name),brand);
+  const brand=el('p',product.sizes?.length?'尺码 '+product.sizes.join(' / '):product.brand.trim()||product.category);brand.className='product-brand';card.append(el('h3',product.name),brand);
   if(!product.variants?.length){const p=el('p',productPrice(product));p.className='product-price';card.append(p)}
   if(product.variants?.length){
     const select=el('select'),region=el('select'),price=el('p'),stock=el('p');
