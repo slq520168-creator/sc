@@ -82,11 +82,13 @@ test('one illustrated guide opens from persistent header, not from individual ca
  assert.equal(response.headers.get('content-type'),'image/webp');
  assert.equal(Buffer.from(await response.arrayBuffer()).toString('ascii',8,12),'WEBP');
 });
-test('checkout opens a separate window, stores product and browse state, and offers return to the exact item',()=>{
+test('checkout keeps browser Back available, preserves standalone sheet and restores browse state',()=>{
  const html=read('index.html'),js=read('app.mjs');
  assert.match(html,/id="checkout-return"/);
  assert.match(html,/id="continue-shopping"/);
- assert.match(js,/link\.target='_blank'/);
+ assert.match(js,/link\.target=isStandaloneShop\(\)\?'_blank':'_self'/);
+ assert.match(js,/window\.addEventListener\('pageshow',[\s\S]*?restoreBrowseScroll\(state\)/);
+ assert.doesNotMatch(html,/关闭下单窗口即可继续购物/);
  assert.match(js,/rememberBrowse\(true,product\.id\)/);
  assert.match(js,/checkoutId:pendingCheckout/);
  assert.match(js,/continue-shopping/);

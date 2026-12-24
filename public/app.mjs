@@ -1,7 +1,8 @@
 import {normalizeCatalog,filterProducts,formatCatalogPrice,selectFeaturedProducts,filterPrice} from './catalog.mjs';
 const allowed=['内衣','内裤','情趣内衣'];const $=id=>document.getElementById(id);let products=[],category='',featuredMode=true,priceMin=null,priceMax=null,ready=false,ordersOpen=false,page=1,totalPages=1;const PAGE_SIZE=24;
 let visibleList=[],renderEpoch=0,restoring=false,pendingCheckout="";let sharedProductId=new URL(location.href).searchParams.get('product')||'',shareRecord=null,shareFile=null,shareEpoch=0;
-// Keep the shop tab and restore its exact browse position if Safari/PWA reloads during checkout.
+// Preserve browse state for same-tab Back navigation and the iOS Home Screen checkout sheet.
+const isStandaloneShop=()=>navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches===true;
 const BROWSE_KEY='sc:browse-return:v1', BROWSE_TTL=2*3600000;
 function rememberBrowse(forCheckout=false,productId=''){
   if(forCheckout&&productId){pendingCheckout=productId;$('checkout-return').hidden=false;const dialog=$('size-guide');if(dialog.open)dialog.close()}
@@ -31,6 +32,10 @@ function restoreBrowseScroll(state){
   requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:state.scrollY,behavior:'instant'})));
 }
 window.addEventListener('pagehide',()=>rememberBrowse());
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted||!ready||!pendingCheckout)return;
+ const state=getBrowseState();if(state?.checkoutId===pendingCheckout)restoreBrowseScroll(state);
+});
 $('continue-shopping').addEventListener('click',()=>{
  const target=Array.from($('products').querySelectorAll('[data-product-id]')).find(card=>card.dataset.productId===pendingCheckout);
  $('checkout-return').hidden=true;pendingCheckout='';
@@ -88,9 +93,9 @@ function productCard(product){
     select.addEventListener('change',choices);region.addEventListener('change',update);choices();return card;
   }
   const link=el('a','立即下单');
-  link.className='visit';link.href=product.url;link.target='_blank';
+  link.className='visit';link.href=product.url;link.target=isStandaloneShop()?'_blank':'_self';
   link.rel='sponsored noopener noreferrer';
-  link.title='商家结算，另开下单窗口，商城保留浏览位置';
+  link.title='下单后返回商城继续购物';
   link.setAttribute('aria-label','立即下单');link.setAttribute('aria-describedby','shop-relationship');
   link.addEventListener('click',()=>rememberBrowse(true,product.id));
   const actions=el('div');actions.className='product-actions';actions.append(link);card.append(actions);
