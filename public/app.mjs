@@ -47,6 +47,14 @@ function productImage(product){
   img.addEventListener('error',()=>img.remove(),{once:true});
   return img;
 }
+const viewer=$('product-image-viewer'),fullImage=$('product-image-full');let imageOrigin=null,imageScrollY=0;
+function productImageButton(product,img){
+ const button=el('button');button.type='button';button.className='product-image-open';button.setAttribute('aria-label','查看商品图片：'+product.name);button.append(img);
+ img.addEventListener('error',()=>{button.hidden=true},{once:true});
+ button.addEventListener('click',()=>{if(viewer.open)return;imageOrigin=button;imageScrollY=window.scrollY;fullImage.alt=product.name;fullImage.src=img.currentSrc||product.image;viewer.showModal()});return button;
+}
+$('close-product-image').addEventListener('click',()=>viewer.close());
+viewer.addEventListener('close',()=>{fullImage.removeAttribute('src');fullImage.alt='';if(imageOrigin?.isConnected)imageOrigin.focus({preventScroll:true});window.scrollTo({top:imageScrollY,behavior:'instant'});imageOrigin=null});
 function productPrice(product){return formatCatalogPrice(product)}
 $('open-size-guide').addEventListener('click',()=>$('size-guide').showModal());
 $('close-size-guide').addEventListener('click',()=>$('size-guide').close());
@@ -61,7 +69,7 @@ function productCard(product){
   const card=el('article');
   card.className='product';card.dataset.productId=product.id;
   const img=productImage(product);
-  const photo=el('div');photo.className='product-photo';if(img)photo.append(img);if(img)photo.append(shareIcon(product));card.append(photo);
+  const photo=el('div');photo.className='product-photo';if(img)photo.append(productImageButton(product,img),shareIcon(product));card.append(photo);
   const brand=el('p',product.sizes?.length?'尺码 '+product.sizes.join(' / '):product.brand.trim()||product.category);brand.className='product-brand';card.append(el('h3',product.name),brand);
   if(!product.variants?.length){const p=el('p',productPrice(product));p.className='product-price';card.append(p)}
   if(product.variants?.length){

@@ -11,8 +11,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="全球优选">
-<link rel="stylesheet" href="./style.css?v=20261224ui5">
-<script type="module" src="./app.mjs?v=20261223ui3"></script>
+<link rel="stylesheet" href="./style.css?v=20261224ui6">
+<script type="module" src="./app.mjs?v=20261224ui6"></script>
 </head>
 <body>
 <a class="skip-link" href="#shop">跳至商品</a>
@@ -83,6 +83,7 @@
   </section>
   <small id="shop-relationship" class="shop-relationship">合作商家向本站支付合作费</small>
 </main>
+<dialog id="product-image-viewer" class="product-image-viewer" aria-label="商品图片"><button type="button" id="close-product-image" aria-label="关闭图片" autofocus>×</button><img id="product-image-full" alt="" decoding="async" referrerpolicy="no-referrer"></dialog>
 <dialog id="share-product" class="price-dialog share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">分享商品</h2><button type="button" id="close-share" class="dialog-close" aria-label="关闭分享">×</button></div><img id="share-photo" alt="" decoding="async"><strong id="share-name"></strong><p id="share-price"></p><div class="price-buttons"><button type="button" id="copy-share">复制链接</button><button type="button" id="send-share">分享</button></div><p id="share-status" role="status"></p></dialog>
 <dialog id="price-filter" class="price-dialog" aria-labelledby="price-title"><div class="dialog-head"><h2 id="price-title">价格搜索（USD）</h2><button type="button" id="close-price-filter" class="dialog-close" aria-label="关闭">×</button></div><form id="price-form"><div class="price-range"><label>最低价<input id="price-min" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不限"></label><label>最高价<input id="price-max" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不限"></label></div><div class="price-buttons"><button type="button" id="clear-price">清除</button><button type="submit">搜索</button></div></form></dialog>
 <dialog id="size-guide" class="size-guide" aria-labelledby="size-title">

@@ -142,3 +142,15 @@ test('merchant relationship notice appears exactly once at the page end',()=>{
  assert.match(html,/<\/section>\s*<small id="shop-relationship" class="shop-relationship">合作商家向本站支付合作费<\/small>\s*<\/main>/);
  assert.match(js,/aria-describedby','shop-relationship'/);
 });
+
+test('product photo opens one full-screen modal, independent from share or checkout',()=>{
+ const html=read('index.html'),js=read('app.mjs'),css=read('style.css');
+ assert.equal((html.match(/id="product-image-viewer"/g)||[]).length,1);
+ assert.match(html,/<button[^>]+id="close-product-image"[^>]+aria-label="关闭图片"/);
+ assert.match(js,/photo\.append\(productImageButton\(product,img\),shareIcon\(product\)\)/);
+ assert.match(js,/viewer\.showModal\(\)/);
+ assert.match(js,/viewer\.addEventListener\('close'[\s\S]*?window\.scrollTo\(/);
+ assert.match(css,/\.product-image-viewer\[open\]\{[^}]*display:grid/);
+ assert.match(css,/\.product-image-viewer\{[^}]*width:100%[^}]*height:100dvh/);
+ assert.match(css,/\.product-image-viewer img\{[^}]*object-fit:contain/);
+});

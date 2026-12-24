@@ -26,3 +26,13 @@ main{padding:18px var(--gutter) 48px}.hero{border-radius:12px;display:grid;grid-
 @media(max-width:600px){.size-guide-link{padding:5px;width:52px;min-width:52px;height:30px}.size-guide-link svg{width:18px;height:18px}.price-search{width:18px;height:18px;font-size:14px}}
 
 .product-photo{position:relative}.product .product-share{position:absolute;top:6px;right:6px;display:grid;place-items:center;margin:0;padding:5px;min-height:28px;width:28px;height:28px;border:1px solid #ffffffb0;border-radius:50%;background:#fffE;color:var(--rose);box-shadow:0 1px 5px #0002}.product-share svg{width:16px;height:16px}.share-dialog #share-photo{display:block;width:100%;height:210px;object-fit:contain;border-radius:6px;margin:10px 0;background:var(--cream)}.share-dialog #share-price{margin:5px 0 12px;color:var(--rose);font-weight:600}.share-dialog #share-status{font-size:12px;color:var(--muted);margin:7px 0 0;min-height:1em}.share-dialog .price-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.share-dialog .price-buttons button{width:100%;min-width:0}.share-dialog .price-buttons button:last-child{background:var(--rose);color:#fff}.share-dialog .price-buttons button:disabled{opacity:.5}
+
+/* Full-screen product image viewer */
+.product .product-image-open{display:block;width:100%;height:100%;padding:0;margin:0;border:0;background:transparent;border-radius:0;min-height:0;cursor:zoom-in}
+.product-image-open:focus-visible{outline-offset:-3px}
+.product-image-viewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#121212;color:white;overflow:hidden;grid-template-rows:auto minmax(0,1fr);gap:6px}
+.product-image-viewer[open]{display:grid}
+.product-image-viewer::backdrop{background:#121212}
+.product-image-viewer #close-product-image{justify-self:end;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:#ffffff26;color:#fff;font-size:32px;line-height:1}
+.product-image-viewer img{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+html:has(.product-image-viewer[open]){overflow:hidden}
