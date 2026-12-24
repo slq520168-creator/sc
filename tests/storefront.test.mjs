@@ -135,3 +135,10 @@ test('mobile search is fixed-size, uses iOS-safe input text and avoids gesture z
  assert.doesNotMatch(css,/\.search-box input\{[^}]*font-size:1[0-5]px/);
  assert.match(css,/\.search-box\{[^}]*height:32px[^}]*min-height:32px/);
 });
+
+test('merchant relationship notice appears exactly once at the page end',()=>{
+ const html=read('index.html'),js=read('app.mjs');
+ assert.equal((html.match(/合作商家向本站支付合作费/g)||[]).length,1);
+ assert.match(html,/<\/section>\s*<small id="shop-relationship" class="shop-relationship">合作商家向本站支付合作费<\/small>\s*<\/main>/);
+ assert.match(js,/aria-describedby','shop-relationship'/);
+});

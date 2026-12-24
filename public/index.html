@@ -11,7 +11,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="全球优选">
-<link rel="stylesheet" href="./style.css?v=20261224ui4">
+<link rel="stylesheet" href="./style.css?v=20261224ui5">
 <script type="module" src="./app.mjs?v=20261223ui3"></script>
 </head>
 <body>
@@ -73,7 +73,7 @@
     </div>
   </section>
   <section id="shop" class="shop" aria-labelledby="shop-title">
-    <div class="section-heading"><div><h2 id="shop-title">优选推荐</h2></div><div class="shop-tools"><small id="shop-relationship" class="shop-relationship">合作商家向本站支付合作费</small><span id="count" class="result-count" aria-live="polite"></span></div></div>
+    <div class="section-heading"><div><h2 id="shop-title">优选推荐</h2></div><div class="shop-tools"><span id="count" class="result-count" aria-live="polite"></span></div></div>
     <div class="catalog-state" id="catalog-state">
       <p id="status" role="status">正在加载商品…</p>
       <button id="retry" class="secondary" type="button" hidden>重新加载</button>
@@ -81,6 +81,7 @@
     <div id="products" class="products"></div>
     <div id="pagination" class="pagination" hidden><button id="next-page" class="secondary" type="button">查看更多</button></div>
   </section>
+  <small id="shop-relationship" class="shop-relationship">合作商家向本站支付合作费</small>
 </main>
 <dialog id="share-product" class="price-dialog share-dialog" aria-labelledby="share-title"><div class="dialog-head"><h2 id="share-title">分享商品</h2><button type="button" id="close-share" class="dialog-close" aria-label="关闭分享">×</button></div><img id="share-photo" alt="" decoding="async"><strong id="share-name"></strong><p id="share-price"></p><div class="price-buttons"><button type="button" id="copy-share">复制链接</button><button type="button" id="send-share">分享</button></div><p id="share-status" role="status"></p></dialog>
 <dialog id="price-filter" class="price-dialog" aria-labelledby="price-title"><div class="dialog-head"><h2 id="price-title">价格搜索（USD）</h2><button type="button" id="close-price-filter" class="dialog-close" aria-label="关闭">×</button></div><form id="price-form"><div class="price-range"><label>最低价<input id="price-min" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不限"></label><label>最高价<input id="price-max" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不限"></label></div><div class="price-buttons"><button type="button" id="clear-price">清除</button><button type="submit">搜索</button></div></form></dialog>
