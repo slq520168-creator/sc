@@ -126,3 +126,12 @@ test('share image endpoint accepts only real catalog photos and validates upstre
  globalThis.fetch=async(url,opts)=>{calls++;assert.equal(url,'https://cdn.shopify.com/photo.jpg');assert.equal(opts.redirect,'manual');return new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/jpeg'}})};
  try{let r=await w.fetch(new Request('https://store.example/api/share-image?product=bad'));assert.equal(r.status,404);assert.equal(calls,0);r=await w.fetch(new Request('https://store.example/api/share-image?product=ok'));assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/jpeg');assert.equal((await r.arrayBuffer()).byteLength,3);assert.equal(calls,1)}finally{globalThis.fetch=saved}
 });
+
+test('mobile search is fixed-size, uses iOS-safe input text and avoids gesture zoom',()=>{
+ const html=read('index.html'),css=read('style.css');
+ assert.match(html,/<meta name="viewport" content="[^"]*maximum-scale=1[^"]*user-scalable=no/);
+ assert.match(css,/html\{[^}]*touch-action:pan-x pan-y[^}]*-webkit-text-size-adjust:100%/);
+ assert.match(css,/\.search-box input\{[^}]*font-size:16px[^}]*line-height:18px/);
+ assert.doesNotMatch(css,/\.search-box input\{[^}]*font-size:1[0-5]px/);
+ assert.match(css,/\.search-box\{[^}]*height:32px[^}]*min-height:32px/);
+});
